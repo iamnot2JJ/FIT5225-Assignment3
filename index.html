@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BirdTag - AWS Serverless Media Storage</title>
+    <link rel="stylesheet" href="src/css/styles.css">
+    <link rel="stylesheet" href="src/css/auth.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-dove"></i>
+                <span>BirdTag</span>
+            </div>
+            <div class="nav-menu" id="navMenu">
+                <div class="nav-item">
+                    <button id="uploadBtn" class="nav-button"><i class="fas fa-upload"></i> Upload</button>
+                </div>
+                <div class="nav-item">
+                    <button id="searchBtn" class="nav-button"><i class="fas fa-search"></i> Search</button>
+                </div>
+                <div class="nav-item">
+                    <button id="manageBtn" class="nav-button"><i class="fas fa-tags"></i> Manage</button>
+                </div>
+                <div class="nav-item">
+                    <button id="logoutBtn" class="nav-button logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+            <div class="nav-toggle" id="navToggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Demo Mode Banner -->
+    <div id="demoBanner" class="demo-banner" style="display: none;">
+        <div class="demo-banner-content">
+            <i class="fas fa-info-circle"></i>
+            <span>🎭 演示模式 - 使用演示账户: <strong>demo@birdtag.com</strong> / <strong>Demo123!</strong></span>
+            <button id="closeDemoBanner" class="demo-close">&times;</button>
+        </div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <button class="tab-button active" data-tab="login">Login</button>
+                    <button class="tab-button" data-tab="register">Register</button>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="loginTab" class="auth-tab active">
+                    <h2><i class="fas fa-sign-in-alt"></i> Welcome Back</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail">Email</label>
+                            <input type="email" id="loginEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="auth-button">Login</button>
+                    </form>
+                    <p class="auth-switch">Don't have an account? <a href="#" data-tab="register">Register here</a></p>
+                </div>
+
+                <!-- Register Form -->
+                <div id="registerTab" class="auth-tab">
+                    <h2><i class="fas fa-user-plus"></i> Join BirdTag</h2>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">Email</label>
+                            <input type="email" id="registerEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Password</label>
+                            <input type="password" id="registerPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <input type="password" id="confirmPassword" required>
+                        </div>
+                        <button type="submit" class="auth-button">Register</button>
+                    </form>
+                    <p class="auth-switch">Already have an account? <a href="#" data-tab="login">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Welcome Section -->
+        <section id="welcomeSection" class="content-section active">
+            <div class="hero">
+                <h1><i class="fas fa-dove"></i> Welcome to BirdTag</h1>
+                <p>AI-powered bird media storage and tagging system</p>
+                <div class="hero-features">
+                    <div class="feature">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Upload & Store</h3>
+                        <p>Securely upload bird images, audio, and videos</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-robot"></i>
+                        <h3>AI Tagging</h3>
+                        <p>Automatic bird species identification</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-search"></i>
+                        <h3>Smart Search</h3>
+                        <p>Find files by species, tags, and counts</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section id="uploadSection" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-upload"></i> Upload Bird Media</h2>
+                <p>Upload images, audio files, or videos of birds for automatic tagging</p>
+            </div>
+            <div class="upload-container">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop Files Here</h3>
+                    <p>or click to browse</p>
+                    <input type="file" id="fileInput" multiple accept="image/*,audio/*,video/*">
+                </div>
+                <div class="upload-progress" id="uploadProgress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span id="progressText">0%</span>
+                </div>
+                <div class="upload-results" id="uploadResults"></div>
+            </div>
+        </section>
+
+        <!-- Search Section -->
+        <section id="searchSection" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-search"></i> Search Bird Media</h2>
+                <p>Find files by bird species, tags, and minimum counts</p>
+            </div>
+            <div class="search-container">
+                <div class="search-methods">
+                    <div class="search-method active" data-method="tags">
+                        <h3><i class="fas fa-tags"></i> Search by Tags</h3>
+                        <div class="search-form">
+                            <div class="tag-inputs" id="tagInputs">
+                                <div class="tag-input-group">
+                                    <input type="text" placeholder="Bird species (e.g., crow)" class="species-input">
+                                    <input type="number" placeholder="Min count" min="1" value="1" class="count-input">
+                                    <button type="button" class="remove-tag"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                            <button type="button" id="addTagBtn" class="add-button">
+                                <i class="fas fa-plus"></i> Add Another Species
+                            </button>
+                            <button type="button" id="searchTagsBtn" class="search-button">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="search-method" data-method="file">
+                        <h3><i class="fas fa-file-image"></i> Search by File</h3>
+                        <div class="search-form">
+                            <div class="file-search-area" id="fileSearchArea">
+                                <i class="fas fa-upload"></i>
+                                <p>Upload a file to find similar tagged content</p>
+                                <input type="file" id="searchFileInput" accept="image/*,audio/*,video/*">
+                            </div>
+                            <button type="button" id="searchFileBtn" class="search-button">
+                                <i class="fas fa-search"></i> Find Similar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="search-method" data-method="url">
+                        <h3><i class="fas fa-link"></i> Search by Thumbnail URL</h3>
+                        <div class="search-form">
+                            <input type="url" id="thumbnailUrl" placeholder="Enter thumbnail S3 URL">
+                            <button type="button" id="searchUrlBtn" class="search-button">
+                                <i class="fas fa-search"></i> Get Full Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="search-results" id="searchResults"></div>
+            </div>
+        </section>
+
+        <!-- Manage Section -->
+        <section id="manageSection" class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-cogs"></i> Manage Files & Tags</h2>
+                <p>Add, remove tags, or delete files in bulk</p>
+            </div>
+            <div class="manage-container">
+                <div class="manage-actions">
+                    <div class="action-tabs">
+                        <button class="action-tab active" data-action="tags">Manage Tags</button>
+                        <button class="action-tab" data-action="delete">Delete Files</button>
+                        <button class="action-tab" data-action="notifications">Notifications</button>
+                    </div>
+                    
+                    <!-- Manage Tags -->
+                    <div id="manageTagsAction" class="action-content active">
+                        <div class="file-selection">
+                            <h4>Select Files</h4>
+                            <textarea id="fileUrls" placeholder="Enter file URLs (one per line)"></textarea>
+                        </div>
+                        <div class="tag-operation">
+                            <h4>Tag Operation</h4>
+                            <div class="operation-choice">
+                                <label>
+                                    <input type="radio" name="operation" value="1" checked> Add Tags
+                                </label>
+                                <label>
+                                    <input type="radio" name="operation" value="0"> Remove Tags
+                                </label>
+                            </div>
+                            <div class="tag-list" id="manageTagList">
+                                <div class="manage-tag-input">
+                                    <input type="text" placeholder="Species name" class="manage-species">
+                                    <input type="number" placeholder="Count" min="1" value="1" class="manage-count">
+                                    <button type="button" class="remove-manage-tag"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                            <button type="button" id="addManageTagBtn" class="add-button">
+                                <i class="fas fa-plus"></i> Add Tag
+                            </button>
+                        </div>
+                        <button type="button" id="executeTagOperation" class="action-button">
+                            <i class="fas fa-check"></i> Execute Operation
+                        </button>
+                    </div>
+
+                    <!-- Delete Files -->
+                    <div id="deleteAction" class="action-content">
+                        <div class="file-selection">
+                            <h4>Select Files to Delete</h4>
+                            <textarea id="deleteFileUrls" placeholder="Enter file URLs to delete (one per line)"></textarea>
+                        </div>
+                        <button type="button" id="executeDeleteOperation" class="action-button danger">
+                            <i class="fas fa-trash"></i> Delete Files
+                        </button>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div id="notificationsAction" class="action-content">
+                        <div class="notification-settings">
+                            <h4>Email Notifications</h4>
+                            <div class="notification-form">
+                                <div class="form-group">
+                                    <label for="notificationEmail">Email Address</label>
+                                    <input type="email" id="notificationEmail" placeholder="your@email.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="notificationSpecies">Bird Species to Monitor</label>
+                                    <input type="text" id="notificationSpecies" placeholder="e.g., eagle, crow, pigeon">
+                                </div>
+                                <button type="button" id="subscribeBtn" class="action-button">
+                                    <i class="fas fa-bell"></i> Subscribe to Notifications
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="manage-results" id="manageResults"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1500.0.min.js"></script>
+    <script src="https://unpkg.com/amazon-cognito-identity-js@6.3.12/dist/amazon-cognito-identity.min.js"></script>
+    <script src="src/js/config.js"></script>
+    <script src="src/js/demo-mode.js"></script>
+    <script src="src/js/auth.js"></script>
+    <script src="src/js/upload.js"></script>
+    <script src="src/js/search.js"></script>
+    <script src="src/js/manage.js"></script>
+    <script src="src/js/app.js"></script>
+</body>
+</html>

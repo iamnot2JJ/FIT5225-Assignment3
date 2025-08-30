@@ -1,0 +1,48 @@
+{
+  "name": "birdtag-frontend",
+  "version": "1.0.0",
+  "description": "BirdTag AWS Serverless Media Storage System - Frontend Web Application",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "dev": "python -m http.server 8080",
+    "build": "echo 'No build process needed for static files'",
+    "lint": "echo 'Linting JavaScript files...'",
+    "test": "echo 'No tests configured yet'"
+  },
+  "keywords": [
+    "birdtag",
+    "aws",
+    "serverless",
+    "media-storage",
+    "bird-detection",
+    "cognito",
+    "s3",
+    "lambda"
+  ],
+  "author": "BirdTag Team - FIT5225 2025 T3",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-team/birdtag-frontend.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-team/birdtag-frontend/issues"
+  },
+  "homepage": "https://github.com/your-team/birdtag-frontend#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+    "aws-sdk": "^2.1500.0",
+    "amazon-cognito-identity-js": "^6.3.12"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
